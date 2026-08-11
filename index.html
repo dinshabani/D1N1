@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D1N1 — Digital Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a1628;
+            --bg-light: #111d35;
+            --accent: #00ff88;
+            --accent-dim: rgba(0, 255, 136, 0.15);
+            --text: #6b9fff;
+            --text-dim: rgba(107, 159, 255, 0.55);
+            --card: rgba(17, 29, 53, 0.7);
+            --border: rgba(255, 255, 255, 0.06);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            text-shadow: 0 0 8px rgba(107, 159, 255, 0.35);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ── PARTICLE CANVAS ── */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── GRID BG ── */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ── GOLDEN EAGLE RETRO GAME ── */
+        #ge-play-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 101;
+            background: linear-gradient(135deg, #f0b90b, #d4a000);
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 0 16px rgba(240, 185, 11, 0.4);
+            transition: all 0.25s ease;
+            letter-spacing: 0.3px;
+        }
+        #ge-play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(240, 185, 11, 0.6);
+        }
+        #ge-game {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            display: none;
+            background: rgba(10, 22, 40, 0.94);
+            border: 1px solid rgba(240, 185, 11, 0.3);
+            border-radius: 14px;
+            padding: 10px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+        }
+        #ge-game.active { display: block; }
+        .ge-close {
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #f0b90b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 102;
+            padding: 2px 6px;
+            line-height: 1;
+        }
+        .ge-close:hover { color: #ff4444; }
+        #ge-game canvas {
+            display: block;
+            border-radius: 8px;
+            cursor: pointer;
+            image-rendering: pixelated;
+        }
+        .ge-score {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #f0b90b;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 6px rgba(240, 185, 11, 0.4);
+        }
+        @media (max-width: 900px) {
+            #ge-play-btn { top: 70px; right: 10px; font-size: 0.8rem; padding: 8px 16px; }
+            #ge-game { top: 70px; right: 10px; }
+            #ge-game canvas { width: 280px !important; height: 340px !important; }
+        }
+        @media (max-width: 600px) {
+            #ge-play-btn { display: none; }
+            #ge-game { display: none !important; }
+        }
+
+        /* ── MAIN CONTENT ── */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+        }
+
+        /* ── HEADER ── */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0 40px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--accent), #00ccff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .clock {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.5px;
+        }
+
+        .clock .time {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            text-align: center;
+            padding: 60px 0 50px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 50px;
+            background: var(--accent-dim);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 6vw, 3.8rem);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--accent), #00ccaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            max-width: 500px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            transition: all 0.25s ease;
+            letter-spacing: 0.1px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0a1628;
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 255, 136, 0.45);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        /* ── STATS ── */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 50px 0;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 20px;
+            text-align: left;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(255, 179, 217, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 179, 217, 0.15);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ffb3d9;
+            text-shadow: 0 0 12px rgba(255, 179, 217, 0.6), 0 0 30px rgba(255, 179, 217, 0.3);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 179, 217, 0.7);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        /* ── CARDS GRID ── */
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 50px 0 20px;
+            letter-spacing: -0.3px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px 24px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 255, 136, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 14px;
+        }
+
+        .card h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.2px;
+        }
+
+        .card p {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding: 50px 0 20px;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            margin-top: 50px;
+        }
+
+        footer span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* ── TOGGLE SWITCH ── */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .toggle-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .toggle {
+            width: 48px;
+            height: 26px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.3s ease;
+            border: 1.5px solid var(--border);
+        }
+
+        .toggle.active {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle.active::after {
+            transform: translateX(22px);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 600px) {
+            .stats { grid-template-columns: 1fr; }
+            .hero { padding: 30px 0 30px; }
+            .container { padding: 20px 16px 40px; }
+            .cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grid-bg"></div>
+    <canvas id="particles"></canvas>
+
+    <!-- GOLDEN EAGLE RETRO GAME -->
+    <button id="ge-play-btn" onclick="openGoldenEagle()">🦅 Work at Golden Eagle</button>
+    <div id="ge-game">
+        <button class="ge-close" onclick="closeGoldenEagle()">✕</button>
+        <canvas id="geCanvas" width="400" height="480"></canvas>
+        <div class="ge-score">💰 $<span id="geMoney" style="color:#f0b90b">0</span> &nbsp;|&nbsp; 📦 <span id="geDelivered" style="color:#f0b90b">0</span> delivered</div>
+    </div>
+
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <div class="logo">D1N1</div>
+            <div class="clock">
+                <span class="time" id="clockDisplay">--:--:--</span>
+                <span id="dateDisplay"></span>
+            </div>
+        </header>
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-badge">🚀 Mirë se vini</div>
+            <h1>E ardhmja fillon <br><span class="highlight">këtu.</span></h1>
+            <p>Një hapësirë dixhitale ku idetë marrin jetë. Ndërto, eksploro dhe krijo pa kufij.</p>
+            <div class="hero-buttons">
+                <a href="#" class="btn btn-primary" id="ctaBtn">✨ Fillo Tani</a>
+                <a href="#" class="btn btn-outline">📖 Mëso më shumë</a>
+            </div>
+            <div class="toggle-row">
+                <span class="toggle-label">Dark Mode</span>
+                <div class="toggle active" id="themeToggle" onclick="toggleTheme()"></div>
+            </div>
+        </section>
+
+        <!-- STATS -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="visitorCount">—</div>
+                <div class="stat-label">Vizitorë sot</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="uptimeCount">99.9%</div>
+                <div class="stat-label">Uptime</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="projectCount">12+</div>
+                <div class="stat-label">Projekte</div>
+            </div>
+        </div>
+
+        <!-- FEATURE CARDS -->
+        <h2 class="section-title">⚡ Çfarë ofrojmë</h2>
+        <div class="cards">
+            <div class="card">
+                <div class="card-icon">🎨</div>
+                <h3>Dizajn Modern</h3>
+                <p>Interfejs i pastër dhe intuitiv me animacione të lëmuara dhe përvojë të shkëlqyer përdorimi.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">⚡</div>
+                <h3>Performancë e Lartë</h3>
+                <p>Kod i optimizuar që ekzekutohet shpejt në çdo pajisje, pa vonesa dhe pa ngarkesë të panevojshme.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🔒</div>
+                <h3>Siguri Maximum</h3>
+                <p>Të dhënat tuaja janë të mbrojtura me standardet më të larta të enkriptimit dhe privatësisë.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🌍</div>
+                <h3>Global Reach</h3>
+                <p>I aksesueshëm nga kudo në botë, i optimizuar për çdo pajisje dhe çdo shfletues modern.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🔄</div>
+                <h3>Përditësime të Vazhdueshme</h3>
+                <p>Përmirësojmë vazhdimisht platformën me veçori të reja dhe optimizime të performancës.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">💬</div>
+                <h3>Support 24/7</h3>
+                <p>Ekipi ynë është gjithmonë i gatshëm për t'ju ndihmuar me çdo pyetje apo problem.</p>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>© 2026 <span>D1N1</span> — Ndërtuar me ❤️ dhe ☕</p>
+        </footer>
+    </div>
+
+    <script>
+        // ── PARTICLE SYSTEM ──
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouseX = -1000;
+        let mouseY = -1000;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        class Particle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -10;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedY = Math.random() * 0.4 + 0.1;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.6 + 0.1;
+                this.pulseSpeed = Math.random() * 0.02 + 0.005;
+                this.pulseOffset = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+
+                // Mouse attraction
+                const dx = mouseX - this.x;
+                const dy = mouseY - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 150 && dist > 0) {
+                    const force = (150 - dist) / 150 * 0.02;
+                    this.x += (dx / dist) * force;
+                    this.y += (dy / dist) * force;
+                }
+
+                if (this.y > canvas.height + 10 || this.x < -10 || this.x > canvas.width + 10) {
+                    this.reset();
+                }
+
+                this.opacity = Math.abs(Math.sin(Date.now() * this.pulseSpeed + this.pulseOffset)) * 0.5 + 0.15;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 255, 136, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        // Create particles
+        for (let i = 0; i < 80; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw connections
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0, 255, 136, ${0.04 * (1 - dist / 100)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Mouse tracking
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+        document.addEventListener('touchmove', (e) => {
+            mouseX = e.touches[0].clientX;
+            mouseY = e.touches[0].clientY;
+        });
+
+        // ── CLOCK ──
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const date = now.toLocaleDateString('sq-AL', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+            document.getElementById('clockDisplay').textContent = time;
+            document.getElementById('dateDisplay').textContent = ' — ' + date;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ── RANDOM VISITOR COUNT ──
+        function randomVisitors() {
+            const count = Math.floor(Math.random() * 200) + 50;
+            document.getElementById('visitorCount').textContent = count;
+        }
+        randomVisitors();
+        setInterval(randomVisitors, 30000);
+
+        // ── THEME TOGGLE ──
+        let isDark = true;
+        function toggleTheme() {
+            isDark = !isDark;
+            const toggle = document.getElementById('themeToggle');
+            const root = document.documentElement;
+
+            if (isDark) {
+                toggle.classList.add('active');
+                root.style.setProperty('--bg', '#0a1628');
+                root.style.setProperty('--bg-light', '#111d35');
+                root.style.setProperty('--text', '#6b9fff');
+                root.style.setProperty('--text-dim', 'rgba(107, 159, 255, 0.55)');
+                root.style.setProperty('--card', 'rgba(17, 29, 53, 0.7)');
+                root.style.setProperty('--border', 'rgba(255, 255, 255, 0.06)');
+                document.body.style.background = '#0a1628';
+                document.body.style.textShadow = '0 0 8px rgba(107, 159, 255, 0.35)';
+            } else {
+                toggle.classList.remove('active');
+                root.style.setProperty('--bg', '#f0f2f5');
+                root.style.setProperty('--bg-light', '#ffffff');
+                root.style.setProperty('--text', '#1a1a2e');
+                root.style.setProperty('--text-dim', 'rgba(0, 0, 0, 0.5)');
+                root.style.setProperty('--card', 'rgba(255, 255, 255, 0.9)');
+                root.style.setProperty('--border', 'rgba(0, 0, 0, 0.08)');
+                document.body.style.background = '#f0f2f5';
+                document.body.style.textShadow = 'none';
+            }
+        }
+
+        // ── CTA BUTTON ──
+        document.getElementById('ctaBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            const cards = document.querySelector('.cards');
+            cards.scrollIntoView({ behavior: 'smooth' });
+
+            // Brief ripple effect
+            const btn = this;
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => { btn.style.transform = ''; }, 150);
+
+            // Show toast
+            showToast('🎉 Faleminderit për interesimin!');
+        });
+
+        // ── TOAST ──
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.textContent = msg;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--accent);
+                color: #0a1628;
+                padding: 12px 24px;
+                border-radius: 50px;
+                font-weight: 600;
+                font-size: 0.9rem;
+                z-index: 1000;
+                opacity: 0;
+                transition: all 0.4s ease;
+                pointer-events: none;
+                box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+            `;
+            document.body.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(-50%) translateY(-10px)';
+            });
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-50%) translateY(0)';
+                setTimeout(() => toast.remove(), 400);
+            }, 2500);
+        }
+
+        // ── KONSOLE EASTER EGG ──
+        console.log(`
+        %c  D1N1  %cDigital Hub
+        %c🚀 Ndërtuar me pasion dhe kafeinë
+        `,
+        'font-size:1.5em;font-weight:800;color:#00ff88;',
+        'font-size:1em;color:#6b9fff;',
+        'font-size:0.8em;color:rgba(107,159,255,0.5);'
+        );
+
+        // ═════════════ GOLDEN EAGLE RETRO GAME ═════════════
+        function openGoldenEagle() {
+            document.getElementById('ge-play-btn').style.display = 'none';
+            document.getElementById('ge-game').classList.add('active');
+        }
+        function closeGoldenEagle() {
+            document.getElementById('ge-play-btn').style.display = '';
+            document.getElementById('ge-game').classList.remove('active');
+        }
+
+        const geCanvas = document.getElementById('geCanvas');
+        const geCtx = geCanvas.getContext('2d');
+        const GW = 400, GH = 480;
+
+        // World positions (scroll offset)
+        let camX = 0;
+        const GROUND = GH - 60;
+
+        // Player
+        let px = 100, py = GROUND;
+        let pvx = 0, pvy = 0;
+        let onGround = true, carrying = false;
+        let inTruck = false;
+
+        // Truck
+        let truckX = 280, truckSpeed = 0;
+        let truckLoaded = 0, truckCapacity = 3;
+        const TRUCK_Y = GROUND - 30;
+
+        // Factory
+        const factoryX = 40;
+        const crateStack = {count: 6};
+
+        // Houses / delivery points
+        let houses = [
+            {x: 700, city: 'Prishtina', paid: false, color: '#c0392b'},
+            {x: 1400, city: 'Tirana', paid: false, color: '#2980b9'},
+            {x: 2100, city: 'Shkupi', paid: false, color: '#8e44ad'},
+            {x: 2800, city: 'Podgorica', paid: false, color: '#d35400'},
+        ];
+
+        // Score
+        let money = 0, delivered = 0;
+        let phase = 'dialog', dialogIdx = 0;
+
+        // Trees scattered around
+        let trees = [];
+        for(let i=0;i<30;i++) trees.push({x:100+Math.random()*2800, h:30+Math.random()*40});
+
+        // Background buildings for cities
+        let bgBuildings = [];
+        for(let i=0;i<25;i++) bgBuildings.push({x:80+Math.random()*2800, w:20+Math.random()*50, h:40+Math.random()*80});
+
+        function rect(x,y,w,h,c){geCtx.fillStyle=c;geCtx.fillRect(x-camX,y,w,h);}
+        function text(t,x,y,s,c,a){
+            geCtx.fillStyle=c;geCtx.font=`bold ${s}px monospace`;
+            if(a==='c'){geCtx.textAlign='center';geCtx.fillText(t,x-camX,y);geCtx.textAlign='start';}
+            else if(a==='r'){geCtx.textAlign='right';geCtx.fillText(t,x-camX,y);geCtx.textAlign='start';}
+            else geCtx.fillText(t,x-camX,y);
+        }
+
+        function drawSky(){
+            let g=geCtx.createLinearGradient(0,0,0,GH);
+            g.addColorStop(0,'#4a90d9');g.addColorStop(0.4,'#87ceeb');g.addColorStop(1,'#c8e6c9');
+            geCtx.fillStyle=g;geCtx.fillRect(0,0,GW,GH);
+            // Sun
+            geCtx.fillStyle='#ffe484';geCtx.beginPath();geCtx.arc(GW-60,50,35,0,Math.PI*2);geCtx.fill();
+        }
+
+        function drawGround(){
+            // Mountains far bg
+            geCtx.fillStyle='#7aaa7a';
+            let mStart = -50 - ((camX % 200) + 200) % 200;
+            for(let x = mStart; x < GW + 100; x += 200){
+                geCtx.beginPath();geCtx.moveTo(x,GROUND-20);
+                geCtx.lineTo(x+60,GROUND-100-Math.sin(x*0.01)*40);
+                geCtx.lineTo(x+140,GROUND-80);geCtx.lineTo(x+200,GROUND-20);
+                geCtx.fill();
+            }
+            // BG buildings
+            bgBuildings.forEach(b=>{
+                let by = GROUND - 20 - b.h;
+                rect(b.x, by, b.w, b.h, '#555');
+                for(let wy = by + 5; wy < by + b.h; wy += 12) rect(b.x + 3, wy, 6, 5, '#87ceeb');
+            });
+            // Trees
+            trees.forEach(t=>{
+                rect(t.x-4,GROUND-20-t.h,8,t.h,'#5d4037');
+                geCtx.fillStyle='#2e7d32';geCtx.beginPath();
+                geCtx.arc(t.x-camX,GROUND-20-t.h,14,0,Math.PI*2);geCtx.fill();
+                geCtx.fillStyle='#388e3c';geCtx.beginPath();
+                geCtx.arc(t.x-camX+5,GROUND-20-t.h+3,10,0,Math.PI*2);geCtx.fill();
+            });
+            // Ground
+            rect(0,GROUND-5,4000,GH,'#4a8a3a');
+            rect(0,GROUND-5,4000,5,'#5d4037');
+        }
+
+        function drawPlayer(x,y){
+            rect(x-6,y-22,12,14,'#2980b9');
+            rect(x-5,y-35,10,10,'#e8c9a0');
+            rect(x-3,y-38,3,2,'#000');rect(x+2,y-38,3,2,'#000');
+            rect(x-5,y-8,5,8,'#1a1a2e');rect(x+2,y-8,5,8,'#1a1a2e');
+            rect(x-10,y-20,5,8,'#e8c9a0');rect(x+7,y-20,5,8,'#e8c9a0');
+            rect(x-6,y-40,12,4,'#f0b90b');
+        }
+
+        function drawCrate(x,y){
+            rect(x-9,y-8,18,14,'#8b5e3c');
+            rect(x-6,y-5,12,8,'#e67e22');
+            rect(x-3,y-10,6,4,'#f0b90b');
+            text('GE',x,y,6,'#000','c');
+        }
+
+        function drawTruck(){
+            rect(truckX-35,TRUCK_Y-10,45,22,'#eee');
+            rect(truckX-33,TRUCK_Y-8,41,18,'#888');
+            rect(truckX+10,TRUCK_Y-24,26,34,'#2980b9');
+            rect(truckX+14,TRUCK_Y-18,10,10,'#87ceeb');
+            rect(truckX-28,TRUCK_Y+12,14,14,'#111');
+            rect(truckX+18,TRUCK_Y+12,14,14,'#111');
+            for(let i=0;i<truckLoaded;i++) rect(truckX-28+i*11,TRUCK_Y-18,10,8,'#e67e22');
+            text('G E',truckX-12,TRUCK_Y+4,5,'#f0b90b','c');
+        }
+
+        function drawFactory(){
+            rect(factoryX-20,GROUND-50,50,45,'#777');
+            rect(factoryX-15,GROUND-70,15,22,'#1a1a2e');
+            rect(factoryX+10,GROUND-70,15,22,'#1a1a2e');
+            rect(factoryX+25,GROUND-20,15,15,'#8b5e3c');
+            // Smoke
+            geCtx.fillStyle='rgba(200,200,200,0.4)';
+            geCtx.beginPath();geCtx.arc(factoryX-8-camX,GROUND-85,10,0,Math.PI*2);geCtx.fill();
+            geCtx.beginPath();geCtx.arc(factoryX+18-camX,GROUND-85,10,0,Math.PI*2);geCtx.fill();
+            // Sign
+            rect(factoryX-18,GROUND-62,48,12,'#f0b90b');
+            text('GOLDEN EAGLE',factoryX+6,GROUND-53,6,'#000','c');
+            // Crate stack
+            if(crateStack.count>0&&!carrying){
+                for(let i=0;i<Math.min(crateStack.count,4);i++)
+                    rect(factoryX+28+i*6,GROUND-25-i*4,10,8,i===0?'#e67e22':'#8b5e3c');
+            }
+        }
+
+        function drawHouse(h){
+            rect(h.x-15,GROUND-25,30,25,h.color);
+            rect(h.x-8,GROUND-20,16,10,'#eee');
+            geCtx.fillStyle='#5d4037';geCtx.beginPath();
+            geCtx.moveTo(h.x-19-camX,GROUND-25);geCtx.lineTo(h.x-camX,GROUND-42);
+            geCtx.lineTo(h.x+19-camX,GROUND-25);geCtx.fill();
+            if(!h.paid) text('🏠',h.x,GROUND-45,10,'#000','c');
+            else text('✅',h.x,GROUND-45,10,'#000','c');
+            text(h.city,h.x,GROUND+14,7,'#000','c');
+        }
+
+        // Controls
+        let keys={};
+        window.addEventListener('keydown',e=>{
+            if(!document.getElementById('ge-game').classList.contains('active'))return;
+            keys[e.key]=true;
+            if(phase==='dialog'&&(e.key==='Enter'||e.key==='e'||e.key==='E'))dialogIdx++;
+        });
+        window.addEventListener('keyup',e=>{keys[e.key]=false;});
+        geCanvas.addEventListener('click',()=>{if(phase==='dialog')dialogIdx++;});
+
+        function updatePlayer(){
+            if(inTruck||phase!=='factory')return;
+            // Move
+            if(keys['ArrowLeft']||keys['a']) pvx=-3;
+            else if(keys['ArrowRight']||keys['d']) pvx=3;
+            else pvx*=0.8;
+            // Jump
+            if((keys['ArrowUp']||keys['w'])&&onGround){pvy=-9;onGround=false;}
+            // Gravity
+            pvy+=0.6;
+            px+=pvx;
+            py+=pvy;
+            if(py>=GROUND){py=GROUND;onGround=true;pvy=0;}
+            px=Math.max(10,Math.min(4000,px));
+            // Pick up crate (E near factory)
+            if(!carrying&&crateStack.count>0&&Math.abs(px-factoryX-34)<30&&py>=GROUND-10){
+                if(keys['e']||keys['E']){
+                    carrying=true;crateStack.count--;
+                    keys['e']=false;keys['E']=false;
+                }
+            }
+            // Load truck (E near truck)
+            if(carrying&&Math.abs(px-truckX)<35&&py>=GROUND-10){
+                if(keys['e']||keys['E']){
+                    carrying=false;truckLoaded++;
+                    keys['e']=false;keys['E']=false;
+                    if(truckLoaded>=truckCapacity){
+                        phase='driving';inTruck=true;truckSpeed=0;
+                    }
+                }
+            }
+            // Enter truck
+            if(!carrying&&Math.abs(px-truckX)<35&&py>=GROUND-10&&truckLoaded>0){
+                if(keys['e']||keys['E']){
+                    inTruck=true;phase='driving';truckSpeed=0;
+                    keys['e']=false;keys['E']=false;
+                }
+            }
+        }
+
+        function updateTruck(){
+            if(phase!=='driving'||!inTruck)return;
+            // Player drives: right=accelerate, left=brake
+            const maxSpeed = 3; // 20 km/h
+            if(keys['ArrowRight']||keys['d']){
+                truckSpeed = Math.min(truckSpeed + 0.05, maxSpeed);
+            }else if(keys['ArrowLeft']||keys['a']){
+                truckSpeed = Math.max(truckSpeed - 0.08, 0);
+            }else{
+                // coasting - slow friction
+                truckSpeed = Math.max(truckSpeed - 0.01, 0);
+            }
+            truckX += truckSpeed;
+            camX = truckX - GW/2;
+
+            // Press E to stop and deliver to nearby house
+            for(let h of houses){
+                if(!h.paid && Math.abs(truckX - h.x) < 40 && truckSpeed < 0.5){
+                    if(keys['e']||keys['E']){
+                        h.paid = true;
+                        let earned = 15 + Math.floor(Math.random()*20);
+                        money += earned; delivered++;
+                        document.getElementById('geMoney').textContent = money;
+                        document.getElementById('geDelivered').textContent = delivered;
+                        keys['e'] = false; keys['E'] = false;
+                        geCtx.fillStyle='rgba(255,255,255,0.5)';geCtx.fillRect(0,0,GW,GH);
+                    }
+                }
+            }
+
+            // All delivered -> return to factory
+            if(houses.every(h=>h.paid)){
+                phase='factory';inTruck=false;
+                houses.forEach(h=>h.paid=false);
+                crateStack.count=6;truckLoaded=0;
+                truckX=px+50;camX=0;
+            }
+        }
+
+        function gameLoop(){
+            drawSky();
+            drawGround();
+
+            // Houses
+            houses.forEach(h=>drawHouse(h));
+
+            // Factory
+            drawFactory();
+
+            // Truck
+            drawTruck();
+
+            // Player
+            if(!inTruck){
+                drawPlayer(px,py);
+                if(carrying) drawCrate(px,py-30);
+            }else{
+                // Player sitting in truck
+                drawPlayer(truckX+20,TRUCK_Y-16);
+            }
+
+            updatePlayer();
+            updateTruck();
+
+            // HUD
+            text('💰 $'+money,10,22,8,'#000','l');
+            text('📦 '+delivered,GW/2,22,8,'#000','c');
+            text('🚛 '+Math.round(truckSpeed*6.7)+' km/h',GW-10,22,8,'#000','r');
+
+            if(phase==='factory'&&!inTruck){
+                text('Truck: '+truckLoaded+'/'+truckCapacity,GW-10,38,8,'#000','r');
+                if(!carrying&&crateStack.count>0&&Math.abs(px-factoryX-34)<30&&py>=GROUND-10)
+                    text('[E] Pick crate',px,py-45,7,'#000','c');
+                if(carrying&&Math.abs(px-truckX)<35)
+                    text('[E] Load truck',px,py-45,7,'#000','c');
+                if(!carrying&&truckLoaded>0&&Math.abs(px-truckX)<35)
+                    text('[E] Drive',px,py-45,7,'#000','c');
+            }
+
+            if(phase==='driving'){
+                text('🚚 YOU ARE DRIVING!',GW/2,38,9,'#000','c');
+                text('Speed: '+Math.round(truckSpeed*6.7)+' km/h  |  → accelerate  ← brake',GW/2,52,7,'#000','c');
+                // Near house prompt
+                for(let h of houses){
+                    if(!h.paid && Math.abs(truckX-h.x)<40 && truckSpeed<0.5){
+                        text('[E] Deliver to '+h.city,truckX,GROUND-70,8,'#f0b90b','c');
+                    }
+                }
+                // Speed bar
+                rect(5,GH-12,GW-10,8,'rgba(0,0,0,0.3)');
+                rect(5,GH-11,(GW-10)*truckSpeed/3,6,'#f0b90b');
+            }
+
+            // Dialog
+            if(phase==='dialog'){
+                rect(camX+15,GH-110,GW-30,80,'rgba(255,255,255,0.95)');
+                rect(camX+18,GH-107,GW-36,74,'#000');
+                const dialogs=[
+                    'Hey! Looking for work?',
+                    'We make the BEST drinks! 🧃',
+                    'Load the truck & deliver',
+                    'to cities for cash! 💰',
+                    'Arrows: move & jump  [E]: interact',
+                    'Press E to accept! 💪'
+                ];
+                if(dialogIdx<dialogs.length){
+                    text(dialogs[dialogIdx],camX+GW/2,GH-78,9,'#f0b90b','c');
+                    text('🦅 Golden Eagle Boss',camX+GW/2,GH-60,7,'#d4a000','c');
+                }else{
+                    phase='factory';
+                    text('✅ Hired! Let\'s work!',camX+GW/2,GH-78,10,'#27ae60','c');
+                }
+                text('▶ E',camX+GW-50,GH-85,10,'#f0b90b','c');
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+        gameLoop();
+    </script>
+</body>
+</html>
