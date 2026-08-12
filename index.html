@@ -17,8 +17,8 @@
             --bg-light: #111d35;
             --accent: #00ff88;
             --accent-dim: rgba(0, 255, 136, 0.15);
-            --text: #6b9fff;
-            --text-dim: rgba(107, 159, 255, 0.55);
+            --text: #f0b90b;
+            --text-dim: rgba(240, 185, 11, 0.55);
             --card: rgba(17, 29, 53, 0.7);
             --border: rgba(255, 255, 255, 0.06);
         }
@@ -27,7 +27,7 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg);
             color: var(--text);
-            text-shadow: 0 0 8px rgba(107, 159, 255, 0.35);
+            text-shadow: 0 0 8px rgba(240, 185, 11, 0.35);
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
@@ -97,6 +97,33 @@
             box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
         }
         #ge-game.active { display: block; }
+        #ge-register {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            z-index: 200; display: none;
+            background: rgba(10,22,40,0.96);
+            border: 1px solid rgba(240,185,11,0.4);
+            border-radius: 16px; padding: 32px 28px;
+            text-align: center; color: #f0b90b;
+            box-shadow: 0 0 40px rgba(240,185,11,0.2);
+            min-width: 300px;
+        }
+        #ge-register.active { display: block; }
+        #ge-register h3 { font-size: 1.1rem; margin-bottom: 20px; color: #f0b90b; }
+        #ge-register input {
+            width: 100%; padding: 10px 14px; margin: 6px 0 14px;
+            border: 1px solid rgba(240,185,11,0.3); border-radius: 8px;
+            background: rgba(255,255,255,0.05); color: #fff;
+            font-family: inherit; font-size: 0.9rem; outline: none;
+        }
+        #ge-register input:focus { border-color: #f0b90b; }
+        .btn-ge {
+            background: linear-gradient(135deg, #f0b90b, #d4a000);
+            color: #1a1a2e; border: none; padding: 10px 28px;
+            border-radius: 50px; font-weight: 700; font-size: 0.9rem;
+            cursor: pointer; letter-spacing: 0.3px;
+            transition: all 0.25s ease;
+        }
+        .btn-ge:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(240,185,11,0.5); }
         .ge-close {
             position: absolute;
             top: 6px;
@@ -159,7 +186,7 @@
             font-size: 1.6rem;
             font-weight: 800;
             letter-spacing: -0.5px;
-            background: linear-gradient(135deg, var(--accent), #00ccff);
+            background: linear-gradient(135deg, #f0b90b, #d4a000);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -207,7 +234,7 @@
         }
 
         .hero h1 .highlight {
-            background: linear-gradient(135deg, var(--accent), #00ccaa);
+            background: linear-gradient(135deg, #f0b90b, #d4a000);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -287,22 +314,22 @@
         }
 
         .stat-card:hover {
-            border-color: rgba(255, 179, 217, 0.3);
+            border-color: rgba(240, 185, 11, 0.3);
             transform: translateY(-3px);
-            box-shadow: 0 8px 30px rgba(255, 179, 217, 0.15);
+            box-shadow: 0 8px 30px rgba(240, 185, 11, 0.15);
         }
 
         .stat-number {
             font-size: 2rem;
             font-weight: 800;
-            color: #ffb3d9;
-            text-shadow: 0 0 12px rgba(255, 179, 217, 0.6), 0 0 30px rgba(255, 179, 217, 0.3);
+            color: #f0b90b;
+            text-shadow: 0 0 12px rgba(240, 185, 11, 0.6), 0 0 30px rgba(240, 185, 11, 0.3);
             line-height: 1.2;
         }
 
         .stat-label {
             font-size: 0.8rem;
-            color: rgba(255, 179, 217, 0.7);
+            color: rgba(240, 185, 11, 0.7);
             margin-top: 4px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -457,6 +484,12 @@
         <canvas id="geCanvas" width="400" height="480"></canvas>
         <div class="ge-score">💰 $<span id="geMoney" style="color:#f0b90b">0</span> &nbsp;|&nbsp; 📦 <span id="geDelivered" style="color:#f0b90b">0</span> delivered</div>
     </div>
+    <div id="ge-register">
+        <h3>🦅 A je gati të punosh te<br>Golden Eagle?</h3>
+        <input type="text" id="geName" placeholder="Emri yt..." maxlength="20">
+        <input type="number" id="geAge" placeholder="Mosha..." min="10" max="99">
+        <button class="btn-ge" onclick="startGoldenEagle()">✅ Fillo Punën!</button>
+    </div>
 
     <div class="container">
         <!-- HEADER -->
@@ -540,7 +573,36 @@
         </footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
+        // ── SUPABASE ──
+        const SUPABASE_URL = 'https://ueugspfwjugdzjcyqtyn.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_42EEmOweZYoX1Ho8b88ABA_G5tVHcdW';
+        let sb;
+        function initSB() {
+            if (typeof supabase === 'undefined') { setTimeout(initSB, 100); return; }
+            sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+        initSB();
+
+        async function saveGameData() {
+            if (!sb) return;
+            try {
+                await sb.from('game_scores').upsert({
+                    id: 1, player_name: 'Player', money: money, deliveries: delivered,
+                    updated_at: new Date().toISOString()
+                });
+            } catch(e) { console.log('Save skipped (run SQL first)'); }
+        }
+
+        async function loadGameData() {
+            if (!sb) return;
+            try {
+                const { data } = await sb.from('game_scores').select('*').eq('id', 1).single();
+                if (data) { money = data.money || 0; delivered = data.deliveries || 0; }
+            } catch(e) { console.log('Load skipped (run SQL first)'); }
+        }
+
         // ── PARTICLE SYSTEM ──
         const canvas = document.getElementById('particles');
         const ctx = canvas.getContext('2d');
@@ -593,7 +655,7 @@
             draw() {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(0, 255, 136, ${this.opacity})`;
+                ctx.fillStyle = `rgba(240, 185, 11, ${this.opacity})`;
                 ctx.fill();
             }
         }
@@ -616,7 +678,7 @@
                         ctx.beginPath();
                         ctx.moveTo(particles[i].x, particles[i].y);
                         ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.strokeStyle = `rgba(0, 255, 136, ${0.04 * (1 - dist / 100)})`;
+                        ctx.strokeStyle = `rgba(240, 185, 11, ${0.04 * (1 - dist / 100)})`;
                         ctx.lineWidth = 0.5;
                         ctx.stroke();
                     }
@@ -672,12 +734,12 @@
                 toggle.classList.add('active');
                 root.style.setProperty('--bg', '#0a1628');
                 root.style.setProperty('--bg-light', '#111d35');
-                root.style.setProperty('--text', '#6b9fff');
-                root.style.setProperty('--text-dim', 'rgba(107, 159, 255, 0.55)');
+                root.style.setProperty('--text', '#f0b90b');
+                root.style.setProperty('--text-dim', 'rgba(240, 185, 11, 0.55)');
                 root.style.setProperty('--card', 'rgba(17, 29, 53, 0.7)');
                 root.style.setProperty('--border', 'rgba(255, 255, 255, 0.06)');
                 document.body.style.background = '#0a1628';
-                document.body.style.textShadow = '0 0 8px rgba(107, 159, 255, 0.35)';
+                document.body.style.textShadow = '0 0 8px rgba(240, 185, 11, 0.35)';
             } else {
                 toggle.classList.remove('active');
                 root.style.setProperty('--bg', '#f0f2f5');
@@ -747,333 +809,541 @@
         %c🚀 Ndërtuar me pasion dhe kafeinë
         `,
         'font-size:1.5em;font-weight:800;color:#00ff88;',
-        'font-size:1em;color:#6b9fff;',
-        'font-size:0.8em;color:rgba(107,159,255,0.5);'
+        'font-size:1em;color:#f0b90b;',
+        'font-size:0.8em;color:rgba(240,185,11,0.5);'
         );
 
         // ═════════════ GOLDEN EAGLE RETRO GAME ═════════════
+        let playerName = '', playerAge = 0;
         function openGoldenEagle() {
             document.getElementById('ge-play-btn').style.display = 'none';
+            document.getElementById('ge-register').classList.add('active');
+        }
+        function startGoldenEagle() {
+            let name = document.getElementById('geName').value.trim();
+            let age = parseInt(document.getElementById('geAge').value);
+            if (!name) { alert('Shkruaj emrin tënd!'); return; }
+            if (!age || age < 10 || age > 99) { alert('Shkruaj moshën (10-99)!'); return; }
+            playerName = name; playerAge = age;
+            document.getElementById('ge-register').classList.remove('active');
             document.getElementById('ge-game').classList.add('active');
         }
         function closeGoldenEagle() {
             document.getElementById('ge-play-btn').style.display = '';
             document.getElementById('ge-game').classList.remove('active');
+            document.getElementById('ge-register').classList.remove('active');
         }
 
         const geCanvas = document.getElementById('geCanvas');
         const geCtx = geCanvas.getContext('2d');
         const GW = 400, GH = 480;
 
-        // World positions (scroll offset)
-        let camX = 0;
-        const GROUND = GH - 60;
+        // ── GOLDEN EAGLE DELIVERY SIM ──
+        let day = 1, money = 0, totalDelivered = 0;
+        let phase = 'cutscene', cutIdx = 0, cutTimer = 0;
+        let dayDone = false;
+        let keys = {};
+        const TRUCK_MAX = 10, WORLD_W = 5000;
 
         // Player
-        let px = 100, py = GROUND;
-        let pvx = 0, pvy = 0;
-        let onGround = true, carrying = false;
-        let inTruck = false;
+        let px = 150, py = 380, pvx = 0, pvy = 0, onGround = true;
+        let carrying = false, pacCount = 0;
 
         // Truck
-        let truckX = 280, truckSpeed = 0;
-        let truckLoaded = 0, truckCapacity = 3;
-        const TRUCK_Y = GROUND - 30;
+        let truckX = 220, truckSpeed = 0, truckPacs = 0, inTruck = false;
+        const TRUCK_W = 75; // collision width
 
-        // Factory
-        const factoryX = 40;
-        const crateStack = {count: 6};
+        // World
+        let camX = 0, terrain = 'city', terrainTimer = 0;
+        const HOME_X = 50, FACTORY_X = 160, ROAD_Y = 380;
 
-        // Houses / delivery points
-        let houses = [
-            {x: 700, city: 'Prishtina', paid: false, color: '#c0392b'},
-            {x: 1400, city: 'Tirana', paid: false, color: '#2980b9'},
-            {x: 2100, city: 'Shkupi', paid: false, color: '#8e44ad'},
-            {x: 2800, city: 'Podgorica', paid: false, color: '#d35400'},
-        ];
+        // Houses to deliver (6-8 random)
+        let houses = [], houseDelivered = 0;
 
-        // Score
-        let money = 0, delivered = 0;
-        let phase = 'dialog', dialogIdx = 0;
+        // Traffic
+        let trafficCars = [];
+        let trafficLights = [];
+        let cop = null; // {x, speed, active}
+        let stolenMsg = 0; // flash timer when cop steals
 
-        // Trees scattered around
-        let trees = [];
-        for(let i=0;i<30;i++) trees.push({x:100+Math.random()*2800, h:30+Math.random()*40});
+        // Upgrades
+        let truckUpgrade = 1, factoryUpgrade = 1, speedUpgrade = 1;
 
-        // Background buildings for cities
-        let bgBuildings = [];
-        for(let i=0;i<25;i++) bgBuildings.push({x:80+Math.random()*2800, w:20+Math.random()*50, h:40+Math.random()*80});
+        // Delivery interaction state
+        let delState = 'none'; // none|stopped|exiting|walking|delivering|returning|entering
+        let delTimer = 0, delHouse = null;
+        let delPX = 0, delPY = 0;
 
-        function rect(x,y,w,h,c){geCtx.fillStyle=c;geCtx.fillRect(x-camX,y,w,h);}
-        function text(t,x,y,s,c,a){
-            geCtx.fillStyle=c;geCtx.font=`bold ${s}px monospace`;
-            if(a==='c'){geCtx.textAlign='center';geCtx.fillText(t,x-camX,y);geCtx.textAlign='start';}
-            else if(a==='r'){geCtx.textAlign='right';geCtx.fillText(t,x-camX,y);geCtx.textAlign='start';}
-            else geCtx.fillText(t,x-camX,y);
-        }
+        const cities = ['Prishtina','Tirana','Shkupi','Podgorica','Peja','Gjakova','Ferizaj','Mitrovica'];
+        const colors = ['#c0392b','#2980b9','#8e44ad','#d35400','#27ae60','#e67e22','#1abc9c','#e74c3c'];
 
-        function drawSky(){
-            let g=geCtx.createLinearGradient(0,0,0,GH);
-            g.addColorStop(0,'#4a90d9');g.addColorStop(0.4,'#87ceeb');g.addColorStop(1,'#c8e6c9');
-            geCtx.fillStyle=g;geCtx.fillRect(0,0,GW,GH);
-            // Sun
-            geCtx.fillStyle='#ffe484';geCtx.beginPath();geCtx.arc(GW-60,50,35,0,Math.PI*2);geCtx.fill();
-        }
-
-        function drawGround(){
-            // Mountains far bg
-            geCtx.fillStyle='#7aaa7a';
-            let mStart = -50 - ((camX % 200) + 200) % 200;
-            for(let x = mStart; x < GW + 100; x += 200){
-                geCtx.beginPath();geCtx.moveTo(x,GROUND-20);
-                geCtx.lineTo(x+60,GROUND-100-Math.sin(x*0.01)*40);
-                geCtx.lineTo(x+140,GROUND-80);geCtx.lineTo(x+200,GROUND-20);
-                geCtx.fill();
+        function newDay() {
+            houses = [];
+            let n = 6 + Math.floor(Math.random() * 3);
+            for (let i = 0; i < n; i++) {
+                houses.push({
+                    x: 400 + i * 500 + Math.random() * 350,
+                    paid: false,
+                    city: cities[i % cities.length] + ' ' + Math.floor(Math.random() * 100),
+                    color: colors[i % colors.length],
+                });
             }
-            // BG buildings
-            bgBuildings.forEach(b=>{
-                let by = GROUND - 20 - b.h;
-                rect(b.x, by, b.w, b.h, '#555');
-                for(let wy = by + 5; wy < by + b.h; wy += 12) rect(b.x + 3, wy, 6, 5, '#87ceeb');
+            houses.sort((a, b) => a.x - b.x);
+            houseDelivered = 0; pacCount = 0; truckPacs = 0;
+            truckX = FACTORY_X + 60; truckSpeed = 0; camX = 0;
+            px = 150; py = ROAD_Y; inTruck = false; carrying = false;
+            delState = 'none'; dayDone = false;
+            cop = null;
+
+            // Generate traffic
+            trafficCars = [];
+            for (let i = 0; i < 6; i++) {
+                trafficCars.push({
+                    x: 600 + Math.random() * 3500,
+                    speed: 0.3 + Math.random() * 0.8,
+                    color: ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6'][Math.floor(Math.random() * 5)],
+                });
+            }
+
+            // Generate traffic lights
+            trafficLights = [];
+            for (let i = 0; i < 4; i++) {
+                trafficLights.push({
+                    x: 800 + i * 1000 + Math.random() * 400,
+                    state: Math.random() > 0.5 ? 'green' : 'red',
+                    timer: Math.floor(Math.random() * 200),
+                });
+            }
+        }
+        newDay();
+
+        // ── DRAWING ──
+        function R(x, y, w, h, c) { geCtx.fillStyle = c; geCtx.fillRect(x - camX, y, w, h); }
+        function T(t, x, y, s, c, a) {
+            geCtx.fillStyle = c; geCtx.font = `bold ${s}px monospace`;
+            if (a === 'c') { geCtx.textAlign = 'center'; geCtx.fillText(t, x - camX, y); geCtx.textAlign = 'start'; }
+            else if (a === 'r') { geCtx.textAlign = 'right'; geCtx.fillText(t, x - camX, y); geCtx.textAlign = 'start'; }
+            else geCtx.fillText(t, x - camX, y);
+        }
+        function pixel(x, y, w, h, c) { R(Math.round(x), Math.round(y), Math.round(w), Math.round(h), c); }
+        function shade(c, a) { let n = parseInt(c.replace('#', ''), 16), r = (n >> 16) + a, g = ((n >> 8) & 255) + a, b = (n & 255) + a; return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); }
+
+        function drawBG() {
+            if (terrain === 'tunnel') {
+                R(0, 0, WORLD_W, GH, '#111');
+                for (let x = Math.floor(camX / 80) * 80; x < camX + GW + 80; x += 80) { R(x, 0, 60, 150, '#222'); R(x + 5, 0, 50, 140, '#1a1a1a'); }
+                for (let x = Math.floor(camX / 120) * 120; x < camX + GW + 120; x += 120) {
+                    R(x + 25, 140, 10, 10, '#ffaa00');
+                    geCtx.fillStyle = 'rgba(255,170,0,0.15)';
+                    geCtx.beginPath(); geCtx.arc(x + 30 - camX, 145, 30, 0, Math.PI * 2); geCtx.fill();
+                }
+            } else {
+                let g = geCtx.createLinearGradient(0, 0, 0, 300);
+                g.addColorStop(0, '#4a90d9'); g.addColorStop(1, '#a8d8ea');
+                geCtx.fillStyle = g; geCtx.fillRect(0, 0, GW, 300);
+                geCtx.fillStyle = '#ffe484'; geCtx.beginPath(); geCtx.arc(GW - 60 - camX * 0.1, 50, 35, 0, Math.PI * 2); geCtx.fill();
+                geCtx.fillStyle = '#6a9a6a'; geCtx.beginPath(); geCtx.moveTo(0, 300);
+                for (let x = 0; x < GW + 100; x += 50) geCtx.lineTo(x, 270 - Math.sin((x + camX * 0.3) * 0.01) * 25);
+                geCtx.lineTo(GW, GH); geCtx.lineTo(0, GH); geCtx.fill();
+                if (terrain === 'highway') for (let x = 400; x < WORLD_W; x += 600) { R(x, 240, 50, 18, '#2962ff'); T('EXIT ' + Math.floor(x / 100), x + 25, 253, 7, '#fff', 'c'); }
+                if (terrain === 'city') for (let x = Math.floor(camX * 0.5 / 80) * 80; x < (camX + GW) * 0.5 + 200; x += 80) { let h = 40 + Math.sin(x * 0.02) * 30; R(x, 300 - h, 30, h, '#667'); for (let wy = 300 - h + 6; wy < 300; wy += 10) R(x + 4, wy, 8, 5, '#87ceeb'); }
+            }
+            let gndC = terrain === 'highway' ? '#555' : terrain === 'tunnel' ? '#333' : '#4a8a3a';
+            R(0, ROAD_Y - 5, WORLD_W, GH - ROAD_Y + 5, gndC);
+            R(0, ROAD_Y - 12, WORLD_W, 8, '#444');
+            R(0, ROAD_Y - 4, WORLD_W, 2, '#f0b90b');
+            R(0, ROAD_Y + 2, WORLD_W, 2, '#f0b90b');
+            for (let x = -camX % 48; x < GW + 100; x += 48) R(x, ROAD_Y - 5, 24, 2, '#f0b90b');
+            R(0, ROAD_Y - 15, WORLD_W, 3, '#999');
+
+            // Traffic lights
+            trafficLights.forEach(tl => {
+                // Metal pole from ground up
+                R(tl.x - 2, ROAD_Y + 5, 4, 80, '#777');
+                R(tl.x - 1, ROAD_Y + 5, 2, 80, '#999');
+                // Light box
+                R(tl.x - 3, ROAD_Y - 60, 6, 25, '#333');
+                R(tl.x - 6, ROAD_Y - 65, 12, 10, '#222');
+                R(tl.x - 4, ROAD_Y - 63, 4, 4, tl.state === 'red' ? '#e74c3c' : '#222');
+                R(tl.x, ROAD_Y - 63, 4, 4, tl.state === 'green' ? '#27ae60' : '#222');
             });
-            // Trees
-            trees.forEach(t=>{
-                rect(t.x-4,GROUND-20-t.h,8,t.h,'#5d4037');
-                geCtx.fillStyle='#2e7d32';geCtx.beginPath();
-                geCtx.arc(t.x-camX,GROUND-20-t.h,14,0,Math.PI*2);geCtx.fill();
-                geCtx.fillStyle='#388e3c';geCtx.beginPath();
-                geCtx.arc(t.x-camX+5,GROUND-20-t.h+3,10,0,Math.PI*2);geCtx.fill();
+
+            // Traffic cars
+            trafficCars.forEach(c => {
+                R(c.x - 15, ROAD_Y - 30, 30, 18, c.color);
+                R(c.x - 8, ROAD_Y - 26, 10, 8, '#87ceeb');
+                R(c.x - 13, ROAD_Y - 10, 8, 8, '#111');
+                R(c.x + 7, ROAD_Y - 10, 8, 8, '#111');
             });
-            // Ground
-            rect(0,GROUND-5,4000,GH,'#4a8a3a');
-            rect(0,GROUND-5,4000,5,'#5d4037');
-        }
 
-        function drawPlayer(x,y){
-            rect(x-6,y-22,12,14,'#2980b9');
-            rect(x-5,y-35,10,10,'#e8c9a0');
-            rect(x-3,y-38,3,2,'#000');rect(x+2,y-38,3,2,'#000');
-            rect(x-5,y-8,5,8,'#1a1a2e');rect(x+2,y-8,5,8,'#1a1a2e');
-            rect(x-10,y-20,5,8,'#e8c9a0');rect(x+7,y-20,5,8,'#e8c9a0');
-            rect(x-6,y-40,12,4,'#f0b90b');
-        }
-
-        function drawCrate(x,y){
-            rect(x-9,y-8,18,14,'#8b5e3c');
-            rect(x-6,y-5,12,8,'#e67e22');
-            rect(x-3,y-10,6,4,'#f0b90b');
-            text('GE',x,y,6,'#000','c');
-        }
-
-        function drawTruck(){
-            rect(truckX-35,TRUCK_Y-10,45,22,'#eee');
-            rect(truckX-33,TRUCK_Y-8,41,18,'#888');
-            rect(truckX+10,TRUCK_Y-24,26,34,'#2980b9');
-            rect(truckX+14,TRUCK_Y-18,10,10,'#87ceeb');
-            rect(truckX-28,TRUCK_Y+12,14,14,'#111');
-            rect(truckX+18,TRUCK_Y+12,14,14,'#111');
-            for(let i=0;i<truckLoaded;i++) rect(truckX-28+i*11,TRUCK_Y-18,10,8,'#e67e22');
-            text('G E',truckX-12,TRUCK_Y+4,5,'#f0b90b','c');
-        }
-
-        function drawFactory(){
-            rect(factoryX-20,GROUND-50,50,45,'#777');
-            rect(factoryX-15,GROUND-70,15,22,'#1a1a2e');
-            rect(factoryX+10,GROUND-70,15,22,'#1a1a2e');
-            rect(factoryX+25,GROUND-20,15,15,'#8b5e3c');
-            // Smoke
-            geCtx.fillStyle='rgba(200,200,200,0.4)';
-            geCtx.beginPath();geCtx.arc(factoryX-8-camX,GROUND-85,10,0,Math.PI*2);geCtx.fill();
-            geCtx.beginPath();geCtx.arc(factoryX+18-camX,GROUND-85,10,0,Math.PI*2);geCtx.fill();
-            // Sign
-            rect(factoryX-18,GROUND-62,48,12,'#f0b90b');
-            text('GOLDEN EAGLE',factoryX+6,GROUND-53,6,'#000','c');
-            // Crate stack
-            if(crateStack.count>0&&!carrying){
-                for(let i=0;i<Math.min(crateStack.count,4);i++)
-                    rect(factoryX+28+i*6,GROUND-25-i*4,10,8,i===0?'#e67e22':'#8b5e3c');
+            // Cop car
+            if (cop && cop.active) {
+                R(cop.x - 16, ROAD_Y - 35, 32, 22, '#fff');
+                R(cop.x - 14, ROAD_Y - 33, 28, 18, '#111');
+                R(cop.x + 6, ROAD_Y - 29, 8, 6, '#fff');
+                R(cop.x - 11, ROAD_Y - 8, 8, 8, '#111'); R(cop.x + 5, ROAD_Y - 8, 8, 8, '#111');
+                // Lights
+                let flash = Math.floor(Date.now() / 150) % 2;
+                R(cop.x - 15, ROAD_Y - 36, 6, 3, flash ? '#e74c3c' : '#2980b9');
+                R(cop.x + 9, ROAD_Y - 36, 6, 3, flash ? '#2980b9' : '#e74c3c');
+                T('🚔', cop.x, ROAD_Y - 38, 9, '#f0b90b', 'c');
             }
         }
 
-        function drawHouse(h){
-            rect(h.x-15,GROUND-25,30,25,h.color);
-            rect(h.x-8,GROUND-20,16,10,'#eee');
-            geCtx.fillStyle='#5d4037';geCtx.beginPath();
-            geCtx.moveTo(h.x-19-camX,GROUND-25);geCtx.lineTo(h.x-camX,GROUND-42);
-            geCtx.lineTo(h.x+19-camX,GROUND-25);geCtx.fill();
-            if(!h.paid) text('🏠',h.x,GROUND-45,10,'#000','c');
-            else text('✅',h.x,GROUND-45,10,'#000','c');
-            text(h.city,h.x,GROUND+14,7,'#000','c');
+        function drawBuilding(x, y, w, h, c, sign) {
+            R(x - w / 2, y - h, w, h, c);
+            for (let wy = y - h + 8; wy < y; wy += 10) { R(x - w / 2 + 4, wy, 6, 5, '#87ceeb'); R(x + w / 2 - 10, wy, 6, 5, '#87ceeb'); }
+            if (sign) { R(x - 22, y - h - 14, 44, 12, '#f0b90b'); T(sign, x, y - h - 6, 6, '#000', 'c'); }
         }
 
-        // Controls
-        let keys={};
-        window.addEventListener('keydown',e=>{
-            if(!document.getElementById('ge-game').classList.contains('active'))return;
-            keys[e.key]=true;
-            if(phase==='dialog'&&(e.key==='Enter'||e.key==='e'||e.key==='E'))dialogIdx++;
-        });
-        window.addEventListener('keyup',e=>{keys[e.key]=false;});
-        geCanvas.addEventListener('click',()=>{if(phase==='dialog')dialogIdx++;});
+        function drawCharacter(x, y, skin, shirt, pants, hat, glasses) {
+            geCtx.fillStyle = 'rgba(0,0,0,0.2)';
+            geCtx.beginPath(); geCtx.ellipse(x - camX, y + 2, 9, 3, 0, 0, Math.PI * 2); geCtx.fill();
+            pixel(x - 6, y - 5, 4, 12, pants); pixel(x + 2, y - 5, 4, 12, pants);
+            pixel(x - 7, y + 5, 6, 3, '#333'); pixel(x + 1, y + 5, 6, 3, '#333');
+            pixel(x - 8, y - 20, 16, 16, shirt);
+            pixel(x - 12, y - 18, 5, 12, skin); pixel(x + 7, y - 18, 5, 12, skin);
+            pixel(x - 13, y - 7, 7, 4, skin); pixel(x + 6, y - 7, 7, 4, skin);
+            pixel(x - 3, y - 20, 6, 3, '#fff');
+            pixel(x - 7, y - 30, 14, 12, skin);
+            pixel(x - 8, y - 33, 16, 5, '#2c1810');
+            pixel(x - 4, y - 27, 3, 3, '#fff'); pixel(x + 1, y - 27, 3, 3, '#fff');
+            pixel(x - 3, y - 26, 2, 2, '#000'); pixel(x + 2, y - 26, 2, 2, '#000');
+            pixel(x - 2, y - 22, 4, 1, '#c0392b');
+            if (hat) { pixel(x - 9, y - 36, 18, 3, hat); pixel(x - 6, y - 40, 12, 5, hat); }
+            if (glasses) { pixel(x - 5, y - 28, 11, 4, '#111'); pixel(x - 5, y - 27, 11, 1, '#333'); }
+        }
 
-        function updatePlayer(){
-            if(inTruck||phase!=='factory')return;
-            // Move
-            if(keys['ArrowLeft']||keys['a']) pvx=-3;
-            else if(keys['ArrowRight']||keys['d']) pvx=3;
-            else pvx*=0.8;
-            // Jump
-            if((keys['ArrowUp']||keys['w'])&&onGround){pvy=-9;onGround=false;}
-            // Gravity
-            pvy+=0.6;
-            px+=pvx;
-            py+=pvy;
-            if(py>=GROUND){py=GROUND;onGround=true;pvy=0;}
-            px=Math.max(10,Math.min(4000,px));
-            // Pick up crate (E near factory)
-            if(!carrying&&crateStack.count>0&&Math.abs(px-factoryX-34)<30&&py>=GROUND-10){
-                if(keys['e']||keys['E']){
-                    carrying=true;crateStack.count--;
-                    keys['e']=false;keys['E']=false;
+        function drawHome(x) {
+            R(x - 25, ROAD_Y - 45, 50, 45, '#e8d5b7');
+            R(x - 20, ROAD_Y - 40, 15, 15, '#87ceeb'); R(x + 5, ROAD_Y - 40, 15, 15, '#87ceeb');
+            R(x - 8, ROAD_Y - 15, 16, 25, '#8b5e3c');
+            geCtx.fillStyle = '#c0392b'; geCtx.beginPath();
+            geCtx.moveTo(x - 30 - camX, ROAD_Y - 45); geCtx.lineTo(x - camX, ROAD_Y - 65);
+            geCtx.lineTo(x + 30 - camX, ROAD_Y - 45); geCtx.fill();
+            T('🏠', x, ROAD_Y - 50, 12, '#000', 'c');
+        }
+
+        function drawFactory() {
+            let fx = FACTORY_X;
+            drawBuilding(fx, ROAD_Y, 120, 80, '#777', 'GOLDEN EAGLE');
+            R(fx - 40, ROAD_Y - 110, 18, 35, '#555'); R(fx + 22, ROAD_Y - 110, 18, 35, '#555');
+            geCtx.fillStyle = 'rgba(200,200,200,0.3)';
+            geCtx.beginPath(); geCtx.arc(fx - 31 - camX, ROAD_Y - 120 + Math.sin(Date.now() * 0.002) * 5, 12, 0, Math.PI * 2); geCtx.fill();
+            let stack = TRUCK_MAX - truckPacs;
+            for (let i = 0; i < Math.min(stack, 5); i++) R(fx + 40 + i * 4, ROAD_Y - 30 - i * 3, 12, 9, i === 0 ? '#e67e22' : '#8b5e3c');
+        }
+
+        function drawTruck() {
+            geCtx.fillStyle = 'rgba(0,0,0,0.3)';
+            geCtx.beginPath(); geCtx.ellipse(truckX - camX, ROAD_Y + 4, 40, 8, 0, 0, Math.PI * 2); geCtx.fill();
+            R(truckX - 45, ROAD_Y - 35, 65, 24, '#ddd');
+            R(truckX - 43, ROAD_Y - 33, 61, 20, '#bbb');
+            R(truckX + 20, ROAD_Y - 45, 28, 36, '#2980b9');
+            R(truckX + 24, ROAD_Y - 39, 10, 11, '#87ceeb');
+            R(truckX - 30, ROAD_Y + 6, 18, 18, '#111'); R(truckX - 26, ROAD_Y + 10, 10, 10, '#444');
+            R(truckX + 30, ROAD_Y + 6, 18, 18, '#111'); R(truckX + 34, ROAD_Y + 10, 10, 10, '#444');
+            R(truckX - 35, ROAD_Y - 30, 50, 8, '#f0b90b');
+            T('GOLDEN EAGLE', truckX - 10, ROAD_Y - 24, 5, '#000', 'c');
+            for (let i = 0; i < truckPacs; i++) R(truckX - 40 + i * 8, ROAD_Y - 42, 7, 6, '#e67e22');
+        }
+
+        function drawHouse(h) {
+            R(h.x - 15, ROAD_Y - 30, 30, 30, h.paid ? '#aaa' : h.color);
+            R(h.x - 8, ROAD_Y - 22, 16, 10, '#eee');
+            geCtx.fillStyle = '#5d4037'; geCtx.beginPath();
+            geCtx.moveTo(h.x - 19 - camX, ROAD_Y - 30); geCtx.lineTo(h.x - camX, ROAD_Y - 48);
+            geCtx.lineTo(h.x + 19 - camX, ROAD_Y - 30); geCtx.fill();
+            if (!h.paid) T('🏠', h.x, ROAD_Y - 34, 10, '#000', 'c');
+            else T('✅', h.x, ROAD_Y - 34, 10, '#000', 'c');
+            T(h.city, h.x, ROAD_Y + 14, 7, '#000', 'c');
+        }
+
+        // ── CUTSCENE ──
+        function drawCutscene() {
+            R(0, 0, GW, GH, '#0a1628');
+            const scenes = [
+                { t: 'DAY 1', sub: 'A new beginning...', y: 80 },
+                { t: 'You buy a Golden Eagle drink', sub: '🧃 The taste is amazing!', y: 100 },
+                { t: 'A man in a suit notices you...', sub: '🕶️ He wears sunglasses and a hat', y: 100 },
+                { t: '"Hey kid, potential!"', sub: '"Meet me tomorrow at my company."', y: 120 },
+                { t: '🦅 GOLDEN EAGLE COMPANY', sub: 'The biggest factory in town', y: 90 },
+                { t: 'Your job: load the truck', sub: 'deliver to houses, collect $!', y: 100 },
+                { t: '100 days of hard work...', sub: 'Can you become the owner?', y: 110 },
+            ];
+            let s = scenes[Math.min(cutIdx, scenes.length - 1)];
+            T(s.t, GW / 2 + camX, s.y, 10, '#f0b90b', 'c');
+            T(s.sub, GW / 2 + camX, s.y + 18, 7, '#fff', 'c');
+            if (cutIdx >= 2 && cutIdx <= 4) drawCharacter(GW / 2 - 20 + camX, GH / 2 + 20, '#e8c9a0', '#1a1a2e', '#1a1a2e', '#1a1a2e', true);
+            if (cutIdx >= 5) { drawFactory(); drawTruck(); drawCharacter(FACTORY_X + 50, ROAD_Y, '#e8c9a0', '#2980b9', '#1a1a2e', '#f0b90b', false); }
+            T('▶ Press E', GW - 80 + camX, GH - 40, 9, '#f0b90b', 'c');
+            T('Day ' + day + '/100', GW / 2 + camX, GH - 20, 9, '#f0b90b', 'c');
+            if (cutTimer > 0) cutTimer--;
+            if ((keys['e'] || keys['E']) && cutTimer <= 0) { cutIdx++; cutTimer = 15; keys['e'] = false; keys['E'] = false; if (cutIdx >= scenes.length) { phase = 'factory'; day = 2; newDay(); } }
+        }
+
+        // ── SLEEP ──
+        function drawSleep() {
+            R(0, 0, GW, GH, '#0a0a2e');
+            T('🌙', GW / 2 + camX, 120, 30, '#fff', 'c');
+            if (playerName) T('👤 ' + playerName + ', age ' + playerAge, GW / 2 + camX, 150, 8, '#f0b90b', 'c');
+            T('Day ' + day + ' complete!', GW / 2 + camX, 175, 11, '#f0b90b', 'c');
+            T('You drove home and sleep...', GW / 2 + camX, 200, 8, '#fff', 'c');
+            T('💰 Balance: $' + money, GW / 2 + camX, 225, 9, '#f0b90b', 'c');
+            T('📦 Delivered today: ' + houseDelivered, GW / 2 + camX, 245, 7, '#fff', 'c');
+            if (day % 10 === 0) {
+                let pay = 100 + factoryUpgrade * 50 + truckUpgrade * 30;
+                money += pay;
+                T('💵 PAYDAY! +$' + pay, GW / 2 + camX, 270, 10, '#27ae60', 'c');
+                T('Truck Lv.' + truckUpgrade + ' | Factory Lv.' + factoryUpgrade + ' | Speed Lv.' + speedUpgrade, GW / 2 + camX, 295, 6, '#fff', 'c');
+                T('[1] Truck ($' + (truckUpgrade * 200) + ')  [2] Factory ($' + (factoryUpgrade * 300) + ')  [3] Speed ($' + (speedUpgrade * 150) + ')', GW / 2 + camX, 320, 6, '#f0b90b', 'c');
+            }
+            if (day >= 100) { T('🏆 YOU ARE THE OWNER! 🏆', GW / 2 + camX, 360, 12, '#f0b90b', 'c'); T('Golden Eagle is yours!', GW / 2 + camX, 380, 9, '#fff', 'c'); }
+            T('▶ Press E to wake up', GW / 2 + camX, GH - 30, 8, '#f0b90b', 'c');
+            if (keys['e'] || keys['E']) {
+                keys['e'] = false; keys['E'] = false;
+                if (day >= 100) { day = 1; money = 0; truckUpgrade = 1; factoryUpgrade = 1; speedUpgrade = 1; }
+                else day++;
+                if (keys['1'] && money >= truckUpgrade * 200) { money -= truckUpgrade * 200; truckUpgrade++; keys['1'] = false; }
+                if (keys['2'] && money >= factoryUpgrade * 300) { money -= factoryUpgrade * 300; factoryUpgrade++; keys['2'] = false; }
+                if (keys['3'] && money >= speedUpgrade * 150) { money -= speedUpgrade * 150; speedUpgrade++; keys['3'] = false; }
+                newDay(); phase = 'factory';
+            }
+        }
+
+        // ── COLLISION ──
+        function truckCollidesHouse(h) { return Math.abs(truckX - h.x) < TRUCK_W / 2 + 15 && !h.paid; }
+        function truckCollidesCar(c) { return Math.abs(truckX - c.x) < TRUCK_W / 2 + 15; }
+
+        // ── GAMEPLAY ──
+        function updateGame() {
+            if (phase !== 'factory' && phase !== 'driving' && phase !== 'delivering') return;
+
+            // Decrement stolen message timer
+            if (stolenMsg > 0) stolenMsg--;
+
+            // Traffic lights update
+            trafficLights.forEach(tl => {
+                tl.timer++;
+                if (tl.timer > 300) { tl.timer = 0; tl.state = tl.state === 'red' ? 'green' : 'red'; }
+            });
+
+            // Traffic cars update
+            trafficCars.forEach(c => {
+                c.x -= c.speed;
+                if (c.x < -100) c.x = WORLD_W + 100;
+                // Stop at red lights
+                for (let tl of trafficLights) {
+                    if (tl.state === 'red' && Math.abs(c.x - tl.x) < 30) { c.x += c.speed; break; }
+                }
+            });
+
+            // FACTORY PHASE
+            if (phase === 'factory' && !inTruck && delState === 'none') {
+                if (keys['ArrowLeft'] || keys['a']) pvx = -2;
+                else if (keys['ArrowRight'] || keys['d']) pvx = 2;
+                else pvx *= 0.8;
+                if ((keys['ArrowUp'] || keys['w']) && onGround) { pvy = -8; onGround = false; }
+                pvy += 0.5; px += pvx; py += pvy;
+                if (py >= ROAD_Y) { py = ROAD_Y; onGround = true; pvy = 0; }
+                px = Math.max(30, Math.min(WORLD_W - 30, px));
+                camX = Math.max(0, px - GW / 2);
+
+                if (!carrying && pacCount < TRUCK_MAX - truckPacs && Math.abs(px - FACTORY_X - 50) < 40 && py >= ROAD_Y - 10) {
+                    if (keys['e'] || keys['E']) { carrying = true; pacCount++; keys['e'] = false; keys['E'] = false; }
+                }
+                if (carrying && Math.abs(px - truckX) < 50 && py >= ROAD_Y - 10) {
+                    if (keys['e'] || keys['E']) { carrying = false; truckPacs++; keys['e'] = false; keys['E'] = false; }
+                }
+                if (!carrying && Math.abs(px - truckX) < 50 && py >= ROAD_Y - 10 && truckPacs > 0) {
+                    if (keys['e'] || keys['E']) { inTruck = true; phase = 'driving'; truckSpeed = 0; keys['e'] = false; keys['E'] = false; }
                 }
             }
-            // Load truck (E near truck)
-            if(carrying&&Math.abs(px-truckX)<35&&py>=GROUND-10){
-                if(keys['e']||keys['E']){
-                    carrying=false;truckLoaded++;
-                    keys['e']=false;keys['E']=false;
-                    if(truckLoaded>=truckCapacity){
-                        phase='driving';inTruck=true;truckSpeed=0;
+
+            // DRIVING PHASE
+            if (phase === 'driving' && inTruck) {
+                let maxSp = 2 + speedUpgrade * 0.5;
+                if (keys['ArrowRight'] || keys['d']) truckSpeed = Math.min(truckSpeed + 0.04, maxSp);
+                else if (keys['ArrowLeft'] || keys['a']) truckSpeed = Math.max(truckSpeed - 0.06, 0);
+                else truckSpeed = Math.max(truckSpeed - 0.008, 0);
+
+                // Traffic light stop + cop detection
+                for (let tl of trafficLights) {
+                    if (tl.state === 'red' && Math.abs(truckX - tl.x) < 60 && truckSpeed > 0.5) truckSpeed = Math.max(truckSpeed - 0.03, 0.5);
+                    // Red light violation → cop pulls you over
+                    if (tl.state === 'red' && Math.abs(truckX - tl.x) < 10 && truckSpeed > 1.2 && !cop) {
+                        cop = {x: truckX + 80, speed: 0, active: true, timer: 0, phase: 'blocking'};
+                    }
+                }
+
+                // Cop pull-over (blocks truck from front, steals, then leaves)
+                if (cop && cop.active) {
+                    cop.timer++;
+                    if (cop.phase === 'blocking') {
+                        truckSpeed = 0; // force stop
+                        if (cop.timer > 40) {
+                            cop.phase = 'stealing'; cop.timer = 0;
+                            let stolen = Math.min(truckPacs, 2 + Math.floor(Math.random() * 2));
+                            truckPacs -= stolen; stolenMsg = 150;
+                        }
+                    } else if (cop.phase === 'stealing') {
+                        truckSpeed = 0;
+                        if (cop.timer > 60) { cop.phase = 'leaving'; cop.timer = 0; }
+                    } else if (cop.phase === 'leaving') {
+                        cop.x += 2.5; // drive away fast
+                        if (cop.x > truckX + 300) cop = null;
+                    }
+                }
+
+                // House ahead detection: brake only if carrying packages
+                let blockingHouse = null;
+                if (truckPacs > 0) {
+                for (let h of houses) {
+                    if (h.paid) continue;
+                    let dist = h.x - truckX;
+                    if (dist > 0 && dist < 80 && truckSpeed > 0) {
+                        truckSpeed = Math.max(truckSpeed - 0.08, 0);
+                        if (truckSpeed === 0) blockingHouse = h;
+                    }
+                    if (Math.abs(truckX - h.x) < 50 && truckSpeed === 0) {
+                        blockingHouse = h;
+                    }
+                }
+                }
+
+                if (!blockingHouse) {
+                    truckX += truckSpeed;
+                    camX = truckX - GW / 2;
+                }
+                // Delivery prompt when stopped at house
+                if (blockingHouse && truckPacs > 0 && delState === 'none') {
+                    if (keys[' ']) {
+                        delState = 'exiting'; delTimer = 0; delHouse = blockingHouse;
+                        delPX = truckX; delPY = ROAD_Y; inTruck = false;
+                        keys[' '] = false;
+                    }
+                }
+                terrainTimer++;
+                if (!dayDone) {
+                    if (terrainTimer > 600) { terrain = ['city', 'tunnel', 'highway'][Math.floor(Math.random() * 3)]; terrainTimer = 0; }
+                }
+
+                // All delivered → tunnel back home
+                if (!dayDone && (houses.every(h => h.paid) || truckPacs <= 0)) {
+                    dayDone = true; terrain = 'tunnel';
+                }
+                // Tunnel ride home → sleep when passing factory
+                if (dayDone && truckX > WORLD_W - 200) {
+                    phase = 'sleep'; inTruck = false; truckSpeed = 0; camX = 0;
+                }
+            }
+
+            // DELIVERY ANIMATION
+            if (delState === 'exiting') { delTimer++; if (delTimer > 30) { delState = 'walking'; delTimer = 0; delPX = truckX; delPY = ROAD_Y; } }
+            if (delState === 'walking') {
+                delTimer++;
+                let h = delHouse;
+                let tx = h.x, ty = ROAD_Y - 20;
+                delPX += (tx - delPX) * 0.08;
+                delPY += (ty - delPY) * 0.08;
+                if (Math.abs(delPX - tx) < 8) {
+                    // Wait for SPACE to hand over delivery
+                    if (keys[' ']) {
+                        delState = 'delivering'; delTimer = 0;
+                        h.paid = true; truckPacs--; houseDelivered++;
+                        let earned = 15 + Math.floor(Math.random() * 25);
+                        money += earned; totalDelivered++;
+                        keys[' '] = false;
                     }
                 }
             }
-            // Enter truck
-            if(!carrying&&Math.abs(px-truckX)<35&&py>=GROUND-10&&truckLoaded>0){
-                if(keys['e']||keys['E']){
-                    inTruck=true;phase='driving';truckSpeed=0;
-                    keys['e']=false;keys['E']=false;
-                }
+            if (delState === 'delivering') { delTimer++; if (delTimer > 40) { delState = 'returning'; delTimer = 0; } }
+            if (delState === 'returning') {
+                delTimer++;
+                let tx = truckX, ty = ROAD_Y;
+                delPX += (tx - delPX) * 0.08;
+                delPY += (ty - delPY) * 0.08;
+                if (Math.abs(delPX - tx) < 5) { delState = 'entering'; delTimer = 0; }
+            }
+            if (delState === 'entering') { delTimer++; if (delTimer > 20) { delState = 'none'; inTruck = true; phase = 'driving'; } }
+
+            // Highway speed also possible
+            if (phase === 'driving' && !inTruck && delState === 'none') {
+                // Player walking on road
             }
         }
 
-        function updateTruck(){
-            if(phase!=='driving'||!inTruck)return;
-            // Player drives: right=accelerate, left=brake
-            const maxSpeed = 3; // 20 km/h
-            if(keys['ArrowRight']||keys['d']){
-                truckSpeed = Math.min(truckSpeed + 0.05, maxSpeed);
-            }else if(keys['ArrowLeft']||keys['a']){
-                truckSpeed = Math.max(truckSpeed - 0.08, 0);
-            }else{
-                // coasting - slow friction
-                truckSpeed = Math.max(truckSpeed - 0.01, 0);
-            }
-            truckX += truckSpeed;
-            camX = truckX - GW/2;
-
-            // Press E to stop and deliver to nearby house
-            for(let h of houses){
-                if(!h.paid && Math.abs(truckX - h.x) < 40 && truckSpeed < 0.5){
-                    if(keys['e']||keys['E']){
-                        h.paid = true;
-                        let earned = 15 + Math.floor(Math.random()*20);
-                        money += earned; delivered++;
-                        document.getElementById('geMoney').textContent = money;
-                        document.getElementById('geDelivered').textContent = delivered;
-                        keys['e'] = false; keys['E'] = false;
-                        geCtx.fillStyle='rgba(255,255,255,0.5)';geCtx.fillRect(0,0,GW,GH);
+        function gameLoop() {
+            geCtx.clearRect(0, 0, GW, GH);
+            if (phase === 'cutscene') { drawCutscene(); }
+            else if (phase === 'sleep') { drawSleep(); }
+            else {
+                drawBG();
+                drawHome(HOME_X);
+                drawFactory();
+                // Tunnel exit: factory + home visible at the end
+                if (dayDone) {
+                    drawBuilding(WORLD_W - 80, ROAD_Y, 120, 80, '#777', 'GOLDEN EAGLE');
+                    R(WORLD_W - 60, ROAD_Y - 110, 14, 30, '#555'); R(WORLD_W - 20, ROAD_Y - 110, 14, 30, '#555');
+                    drawHome(WORLD_W - 30);
+                    T('🏠 HOME →', WORLD_W - 20, ROAD_Y - 55, 8, '#f0b90b', 'c');
+                }
+                drawTruck();
+                houses.forEach(h => drawHouse(h));
+                // Player
+                if (delState !== 'none') {
+                    drawCharacter(delPX, delPY, '#e8c9a0', '#2980b9', '#1a1a2e', '#f0b90b', false);
+                    // Show receiving person at house during walking & delivering
+                    if (delState === 'walking' || delState === 'delivering') {
+                        drawCharacter(delHouse.x - 20, ROAD_Y - 10, '#e8c9a0', '#27ae60', '#1a1a2e', null, false);
+                        if (delState === 'walking' && Math.abs(delPX - delHouse.x) < 15) {
+                            T('[SPACE]', delPX, delPY - 42, 8, '#f0b90b', 'c');
+                        }
                     }
-                }
-            }
-
-            // All delivered -> return to factory
-            if(houses.every(h=>h.paid)){
-                phase='factory';inTruck=false;
-                houses.forEach(h=>h.paid=false);
-                crateStack.count=6;truckLoaded=0;
-                truckX=px+50;camX=0;
-            }
-        }
-
-        function gameLoop(){
-            drawSky();
-            drawGround();
-
-            // Houses
-            houses.forEach(h=>drawHouse(h));
-
-            // Factory
-            drawFactory();
-
-            // Truck
-            drawTruck();
-
-            // Player
-            if(!inTruck){
-                drawPlayer(px,py);
-                if(carrying) drawCrate(px,py-30);
-            }else{
-                // Player sitting in truck
-                drawPlayer(truckX+20,TRUCK_Y-16);
-            }
-
-            updatePlayer();
-            updateTruck();
-
-            // HUD
-            text('💰 $'+money,10,22,8,'#000','l');
-            text('📦 '+delivered,GW/2,22,8,'#000','c');
-            text('🚛 '+Math.round(truckSpeed*6.7)+' km/h',GW-10,22,8,'#000','r');
-
-            if(phase==='factory'&&!inTruck){
-                text('Truck: '+truckLoaded+'/'+truckCapacity,GW-10,38,8,'#000','r');
-                if(!carrying&&crateStack.count>0&&Math.abs(px-factoryX-34)<30&&py>=GROUND-10)
-                    text('[E] Pick crate',px,py-45,7,'#000','c');
-                if(carrying&&Math.abs(px-truckX)<35)
-                    text('[E] Load truck',px,py-45,7,'#000','c');
-                if(!carrying&&truckLoaded>0&&Math.abs(px-truckX)<35)
-                    text('[E] Drive',px,py-45,7,'#000','c');
-            }
-
-            if(phase==='driving'){
-                text('🚚 YOU ARE DRIVING!',GW/2,38,9,'#000','c');
-                text('Speed: '+Math.round(truckSpeed*6.7)+' km/h  |  → accelerate  ← brake',GW/2,52,7,'#000','c');
-                // Near house prompt
-                for(let h of houses){
-                    if(!h.paid && Math.abs(truckX-h.x)<40 && truckSpeed<0.5){
-                        text('[E] Deliver to '+h.city,truckX,GROUND-70,8,'#f0b90b','c');
+                    if (delState === 'delivering') {
+                        R(delPX - 6, delPY - 34, 12, 10, '#e67e22');
+                        T('💵', delPX, delPY - 50, 10, '#f0b90b', 'c');
                     }
+                } else if (!inTruck) {
+                    drawCharacter(px, py, '#e8c9a0', '#2980b9', '#1a1a2e', '#f0b90b', false);
+                    if (carrying) R(px - 6, py - 34, 12, 10, '#e67e22');
+                } else {
+                    drawCharacter(truckX + 28, ROAD_Y - 24, '#e8c9a0', '#2980b9', '#1a1a2e', '#f0b90b', false);
                 }
-                // Speed bar
-                rect(5,GH-12,GW-10,8,'rgba(0,0,0,0.3)');
-                rect(5,GH-11,(GW-10)*truckSpeed/3,6,'#f0b90b');
-            }
-
-            // Dialog
-            if(phase==='dialog'){
-                rect(camX+15,GH-110,GW-30,80,'rgba(255,255,255,0.95)');
-                rect(camX+18,GH-107,GW-36,74,'#000');
-                const dialogs=[
-                    'Hey! Looking for work?',
-                    'We make the BEST drinks! 🧃',
-                    'Load the truck & deliver',
-                    'to cities for cash! 💰',
-                    'Arrows: move & jump  [E]: interact',
-                    'Press E to accept! 💪'
-                ];
-                if(dialogIdx<dialogs.length){
-                    text(dialogs[dialogIdx],camX+GW/2,GH-78,9,'#f0b90b','c');
-                    text('🦅 Golden Eagle Boss',camX+GW/2,GH-60,7,'#d4a000','c');
-                }else{
-                    phase='factory';
-                    text('✅ Hired! Let\'s work!',camX+GW/2,GH-78,10,'#27ae60','c');
+                updateGame();
+                // HUD
+                T('Day ' + day + '/100', 60, 20, 8, '#000', 'c');
+                if (playerName) T('👤 ' + playerName, 60, 34, 6, '#f0b90b', 'c');
+                T('💰 $' + money, GW - 60, 20, 8, '#000', 'c');
+                T('📦 ' + truckPacs + '/' + TRUCK_MAX, GW - 60, 36, 7, '#000', 'c');
+                T(dayDone ? '🏠 RETURNING HOME' : terrain.toUpperCase(), GW / 2, 38, 8, '#f0b90b', 'c');
+                if (cop && cop.active) T(cop.phase==='leaving'?'🚔 COP LEAVING':'🚔 PULLED OVER!', GW / 2, 54, 9, '#e74c3c', 'c');
+                if (stolenMsg > 0) T('📦 PACKAGES STOLEN!', GW / 2, 70, 8, '#e74c3c', 'c');
+                if (phase === 'factory' && !inTruck && delState === 'none') {
+                    T('[E] interact | Arrows: move', GW / 2, GH - 12, 7, '#000', 'c');
+                    if (!carrying && Math.abs(px - FACTORY_X - 50) < 50) T('[E] Pick package', px, py - 46, 7, '#f0b90b', 'c');
+                    if (carrying && Math.abs(px - truckX) < 50) T('[E] Load truck', px, py - 46, 7, '#f0b90b', 'c');
+                    if (!carrying && Math.abs(px - truckX) < 50 && truckPacs > 0) T('[E] Drive', px, py - 46, 7, '#f0b90b', 'c');
                 }
-                text('▶ E',camX+GW-50,GH-85,10,'#f0b90b','c');
+                if (phase === 'driving') {
+                    T('→ go  ← brake  [SPACE] deliver', GW / 2, GH - 12, 7, '#000', 'c');
+                }
+                if (phase === 'driving' && houses.every(h => h.paid)) {
+                    T('🏠 Drive home! →', GW / 2, 50, 8, '#f0b90b', 'c');
+                }
             }
-
+            for (let y = 0; y < GH; y += 3) { geCtx.fillStyle = 'rgba(0,0,0,0.04)'; geCtx.fillRect(0, y, GW, 1); }
             requestAnimationFrame(gameLoop);
         }
         gameLoop();
+
+        window.addEventListener('keydown', e => {
+            if (!document.getElementById('ge-game').classList.contains('active')) return;
+            if (e.key === ' ') e.preventDefault(); // prevent page scroll
+            keys[e.key] = true;
+        });
+        window.addEventListener('keyup', e => { keys[e.key] = false; });
+        geCanvas.addEventListener('click', () => { if (phase === 'cutscene' && cutTimer <= 0) { cutIdx++; cutTimer = 15; } });
     </script>
 </body>
 </html>
