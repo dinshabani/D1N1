@@ -1005,13 +1005,13 @@
         }
 
         function drawHome(x) {
-            R(x - 25, ROAD_Y - 45, 50, 45, '#e8d5b7');
-            R(x - 20, ROAD_Y - 40, 15, 15, '#87ceeb'); R(x + 5, ROAD_Y - 40, 15, 15, '#87ceeb');
-            R(x - 8, ROAD_Y - 15, 16, 25, '#8b5e3c');
+            R(x - 25, ROAD_Y - 65, 50, 45, '#e8d5b7');
+            R(x - 20, ROAD_Y - 60, 15, 15, '#87ceeb'); R(x + 5, ROAD_Y - 60, 15, 15, '#87ceeb');
+            R(x - 8, ROAD_Y - 35, 16, 25, '#8b5e3c');
             geCtx.fillStyle = '#c0392b'; geCtx.beginPath();
-            geCtx.moveTo(x - 30 - camX, ROAD_Y - 45); geCtx.lineTo(x - camX, ROAD_Y - 65);
-            geCtx.lineTo(x + 30 - camX, ROAD_Y - 45); geCtx.fill();
-            T('🏠', x, ROAD_Y - 50, 12, '#000', 'c');
+            geCtx.moveTo(x - 30 - camX, ROAD_Y - 65); geCtx.lineTo(x - camX, ROAD_Y - 85);
+            geCtx.lineTo(x + 30 - camX, ROAD_Y - 65); geCtx.fill();
+            T('🏠', x, ROAD_Y - 70, 12, '#000', 'c');
         }
 
         function drawFactory() {
@@ -1039,13 +1039,13 @@
         }
 
         function drawHouse(h) {
-            R(h.x - 15, ROAD_Y - 30, 30, 30, h.paid ? '#aaa' : h.color);
-            R(h.x - 8, ROAD_Y - 22, 16, 10, '#eee');
+            R(h.x - 15, ROAD_Y - 50, 30, 30, h.paid ? '#aaa' : h.color);
+            R(h.x - 8, ROAD_Y - 42, 16, 10, '#eee');
             geCtx.fillStyle = '#5d4037'; geCtx.beginPath();
-            geCtx.moveTo(h.x - 19 - camX, ROAD_Y - 30); geCtx.lineTo(h.x - camX, ROAD_Y - 48);
-            geCtx.lineTo(h.x + 19 - camX, ROAD_Y - 30); geCtx.fill();
-            if (!h.paid) T('🏠', h.x, ROAD_Y - 34, 10, '#000', 'c');
-            else T('✅', h.x, ROAD_Y - 34, 10, '#000', 'c');
+            geCtx.moveTo(h.x - 19 - camX, ROAD_Y - 50); geCtx.lineTo(h.x - camX, ROAD_Y - 68);
+            geCtx.lineTo(h.x + 19 - camX, ROAD_Y - 50); geCtx.fill();
+            if (!h.paid) T('🏠', h.x, ROAD_Y - 54, 10, '#000', 'c');
+            else T('✅', h.x, ROAD_Y - 54, 10, '#000', 'c');
             T(h.city, h.x, ROAD_Y + 14, 7, '#000', 'c');
         }
 
@@ -1233,7 +1233,7 @@
             if (delState === 'walking') {
                 delTimer++;
                 let h = delHouse;
-                let tx = h.x, ty = ROAD_Y - 20;
+                let tx = h.x, ty = ROAD_Y - 40;
                 delPX += (tx - delPX) * 0.08;
                 delPY += (ty - delPY) * 0.08;
                 if (Math.abs(delPX - tx) < 8) {
@@ -1285,7 +1285,7 @@
                     drawCharacter(delPX, delPY, '#e8c9a0', '#2980b9', '#1a1a2e', '#f0b90b', false);
                     // Show receiving person at house during walking & delivering
                     if (delState === 'walking' || delState === 'delivering') {
-                        drawCharacter(delHouse.x - 20, ROAD_Y - 10, '#e8c9a0', '#27ae60', '#1a1a2e', null, false);
+                        drawCharacter(delHouse.x - 20, ROAD_Y - 30, '#e8c9a0', '#27ae60', '#1a1a2e', null, false);
                         if (delState === 'walking' && Math.abs(delPX - delHouse.x) < 15) {
                             T('[SPACE]', delPX, delPY - 42, 8, '#f0b90b', 'c');
                         }
