@@ -929,26 +929,16 @@
         function shade(c, a) { let n = parseInt(c.replace('#', ''), 16), r = (n >> 16) + a, g = ((n >> 8) & 255) + a, b = (n & 255) + a; return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); }
 
         function drawBG() {
-            if (terrain === 'tunnel') {
-                R(0, 0, WORLD_W, GH, '#111');
-                for (let x = Math.floor(camX / 80) * 80; x < camX + GW + 80; x += 80) { R(x, 0, 60, 150, '#222'); R(x + 5, 0, 50, 140, '#1a1a1a'); }
-                for (let x = Math.floor(camX / 120) * 120; x < camX + GW + 120; x += 120) {
-                    R(x + 25, 140, 10, 10, '#ffaa00');
-                    geCtx.fillStyle = 'rgba(255,170,0,0.15)';
-                    geCtx.beginPath(); geCtx.arc(x + 30 - camX, 145, 30, 0, Math.PI * 2); geCtx.fill();
-                }
-            } else {
-                let g = geCtx.createLinearGradient(0, 0, 0, 300);
-                g.addColorStop(0, '#4a90d9'); g.addColorStop(1, '#a8d8ea');
-                geCtx.fillStyle = g; geCtx.fillRect(0, 0, GW, 300);
-                geCtx.fillStyle = '#ffe484'; geCtx.beginPath(); geCtx.arc(GW - 60 - camX * 0.1, 50, 35, 0, Math.PI * 2); geCtx.fill();
-                geCtx.fillStyle = '#6a9a6a'; geCtx.beginPath(); geCtx.moveTo(0, 300);
-                for (let x = 0; x < GW + 100; x += 50) geCtx.lineTo(x, 270 - Math.sin((x + camX * 0.3) * 0.01) * 25);
-                geCtx.lineTo(GW, GH); geCtx.lineTo(0, GH); geCtx.fill();
-                if (terrain === 'highway') for (let x = 400; x < WORLD_W; x += 600) { R(x, 240, 50, 18, '#2962ff'); T('EXIT ' + Math.floor(x / 100), x + 25, 253, 7, '#fff', 'c'); }
-                if (terrain === 'city') for (let x = Math.floor(camX * 0.5 / 80) * 80; x < (camX + GW) * 0.5 + 200; x += 80) { let h = 40 + Math.sin(x * 0.02) * 30; R(x, 300 - h, 30, h, '#667'); for (let wy = 300 - h + 6; wy < 300; wy += 10) R(x + 4, wy, 8, 5, '#87ceeb'); }
-            }
-            let gndC = terrain === 'highway' ? '#555' : terrain === 'tunnel' ? '#333' : '#4a8a3a';
+            let g = geCtx.createLinearGradient(0, 0, 0, 300);
+            g.addColorStop(0, '#4a90d9'); g.addColorStop(1, '#a8d8ea');
+            geCtx.fillStyle = g; geCtx.fillRect(0, 0, GW, 300);
+            geCtx.fillStyle = '#ffe484'; geCtx.beginPath(); geCtx.arc(GW - 60 - camX * 0.1, 50, 35, 0, Math.PI * 2); geCtx.fill();
+            geCtx.fillStyle = '#6a9a6a'; geCtx.beginPath(); geCtx.moveTo(0, 300);
+            for (let x = 0; x < GW + 100; x += 50) geCtx.lineTo(x, 270 - Math.sin((x + camX * 0.3) * 0.01) * 25);
+            geCtx.lineTo(GW, GH); geCtx.lineTo(0, GH); geCtx.fill();
+            if (terrain === 'highway') for (let x = 400; x < WORLD_W; x += 600) { R(x, 240, 50, 18, '#2962ff'); T('EXIT ' + Math.floor(x / 100), x + 25, 253, 7, '#fff', 'c'); }
+            if (terrain === 'city') for (let x = Math.floor(camX * 0.5 / 80) * 80; x < (camX + GW) * 0.5 + 200; x += 80) { let h = 40 + Math.sin(x * 0.02) * 30; R(x, 300 - h, 30, h, '#667'); for (let wy = 300 - h + 6; wy < 300; wy += 10) R(x + 4, wy, 8, 5, '#87ceeb'); }
+            let gndC = terrain === 'highway' ? '#555' : '#4a8a3a';
             R(0, ROAD_Y - 5, WORLD_W, GH - ROAD_Y + 5, gndC);
             R(0, ROAD_Y - 12, WORLD_W, 8, '#444');
             R(0, ROAD_Y - 4, WORLD_W, 2, '#f0b90b');
@@ -1225,14 +1215,14 @@
                 }
                 terrainTimer++;
                 if (!dayDone) {
-                    if (terrainTimer > 600) { terrain = ['city', 'tunnel', 'highway'][Math.floor(Math.random() * 3)]; terrainTimer = 0; }
+                    if (terrainTimer > 600) { terrain = ['city', 'highway'][Math.floor(Math.random() * 2)]; terrainTimer = 0; }
                 }
 
-                // All delivered → tunnel back home
+                // All delivered → highway back home
                 if (!dayDone && (houses.every(h => h.paid) || truckPacs <= 0)) {
-                    dayDone = true; terrain = 'tunnel';
+                    dayDone = true; terrain = 'highway';
                 }
-                // Tunnel ride home → sleep when passing factory
+                // Highway ride home → sleep when reaching end
                 if (dayDone && truckX > WORLD_W - 200) {
                     phase = 'sleep'; inTruck = false; truckSpeed = 0; camX = 0;
                 }
@@ -1281,7 +1271,7 @@
                 drawBG();
                 drawHome(HOME_X);
                 drawFactory();
-                // Tunnel exit: factory + home visible at the end
+                // Highway exit: factory + home at the end
                 if (dayDone) {
                     drawBuilding(WORLD_W - 80, ROAD_Y, 120, 80, '#777', 'GOLDEN EAGLE');
                     R(WORLD_W - 60, ROAD_Y - 110, 14, 30, '#555'); R(WORLD_W - 20, ROAD_Y - 110, 14, 30, '#555');
